@@ -1,0 +1,56 @@
+{
+  "name": "diceglot-narrative",
+  "version": "2.0.3",
+  "description": "The narrative dice of Genesys and Star Wars for the diceglot engine. Not affiliated with their owners.",
+  "keywords": [
+    "dice",
+    "dice-notation",
+    "diceglot",
+    "genesys",
+    "narrative-dice",
+    "parser",
+    "ttrpg"
+  ],
+  "homepage": "https://github.com/paulosincos/diceglot-narrative#readme",
+  "bugs": "https://github.com/paulosincos/diceglot-narrative/issues",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/paulosincos/diceglot-narrative.git"
+  },
+  "license": "MIT",
+  "author": "paulosincos",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "sideEffects": false,
+  "files": [
+    "dist",
+    "src",
+    "docs"
+  ],
+  "scripts": {
+    "check": "tsc --noEmit",
+    "lint": "eslint .",
+    "build": "node scripts/build.mjs",
+    "test": "node --test \"tests/*.test.ts\"",
+    "prepack": "npm run build"
+  },
+  "peerDependencies": {
+    "diceglot": "^2.0.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^22.18.0",
+    "diceglot": "file:../diceglot",
+    "eslint": "^10.17.0",
+    "typescript": "5.9.3",
+    "typescript-eslint": "^8.76.0"
+  }
+}

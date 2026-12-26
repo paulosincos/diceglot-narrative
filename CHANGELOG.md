@@ -1,0 +1,29 @@
+# Changelog
+
+## Unreleased
+
+## 2.0.3
+
+2026-12-26
+
+- Nothing changes in the package. This version was made to test how it is published.
+
+## 2.0.2
+
+2026-12-26
+
+- Nothing changes in the package. This version was made to test how it is published.
+
+## 2.0.1
+
+2026-12-26
+
+- The license has one notice, and the credits name Dice Rolls as the inspiration of diceglot. Every formula rolls as before.
+
+## 2.0.0
+
+2026-12-22
+
+The first stable version: the narrative dice of Genesys and Star Wars, for diceglot 2.0.0 or later. The versions before it were removed.
+
+From here on, the package follows [semantic versioning](README.md#versions).
