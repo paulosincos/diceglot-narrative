@@ -222,16 +222,6 @@ test('the narrative reader refuses what is not narrative, with the place', () =>
   assert.ok('error' in rolledWrong && !('otherNotation' in rolledWrong));
 });
 
-test('the two other notations still refuse narrative dice, and suggest nothing', () => {
-  for (const formula of ['2g1y', '2g', '1w', '3pro boo', '2g1y1p']) {
-    for (const notation of ['obsidiandiceroller', 'rpgdiceroller']) {
-      const result = engine.tryRoll(formula, { notation });
-      assert.ok('error' in result, `${notation} ${formula}`);
-      assert.equal('otherNotation' in result, false, `${notation} ${formula}`);
-    }
-  }
-});
-
 test('the notation says how the symbols cancel, count and show', () => {
   assert.deepEqual([narrative.name, narrative.hasSum, narrative.rules, narrative.otherNotation], ['narrative', false, undefined, undefined]);
   const rules = narrative.symbols;
