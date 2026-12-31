@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## 2.0.4
+
+2026-12-31
+
 - Nothing changes in the code. The tests no longer check what the notations of diceglot refuse: that is for the tests of diceglot. The ones that no narrative formula is a formula of them stay, because `isNarrative` and `auto` need it.
 
 ## 2.0.3
