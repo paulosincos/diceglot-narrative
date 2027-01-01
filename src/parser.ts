@@ -158,11 +158,12 @@ export function parseNarrative(formula: string, { build, limits }: ReadContext):
   return { tree: build.symbols({ dice, start: 0, end: formula.length }) };
 }
 
-/** The narrative dice, for the engine. Nobody selects them, so there is no other notation to suggest. */
+/** The narrative dice, for the engine. The error of a formula with other dice says which notation of the program reads it. */
 export const narrative: Notation = {
   name: 'narrative',
   read: parseNarrative,
   detects: isNarrative,
+  suggestsOthers: true,
   hasSum: false,
   symbols: SYMBOLS,
 };

@@ -2,10 +2,16 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { DiceError } from 'diceglot';
-import type { FormulaNodeOf, Outcome, Resolved, SymbolId } from 'diceglot';
+import { createEngine, DiceError, obsidiandiceroller } from 'diceglot';
+import type { DiceMessage, FormulaNodeOf, Outcome, Resolved, SymbolId } from 'diceglot';
 import { isNarrative, narrative } from '../src/index.ts';
 import { engine, faces, parseNarrative, rolled, script } from './helpers.ts';
+
+/** The code of a message and its values. The words belong to the engine, and the tests here do not read them. */
+const said = ({ code, vars }: DiceMessage): unknown[] => [code, ...Object.values(vars as object)];
+
+/** Is this the error of a formula, with this code and these values? */
+const failsWith = (...expected: unknown[]) => (e: unknown): boolean => e instanceof DiceError && JSON.stringify(said(e.detail)) === JSON.stringify(expected);
 
 type SymbolsNode = FormulaNodeOf<'symbols'>;
 
@@ -194,36 +200,37 @@ test('not narrative: dice with faces, one die without a number, mixed with sums,
 });
 
 test('the narrative reader refuses what is not narrative, with the place', () => {
-  const error = (formula: string): string => {
+  const error = (formula: string): unknown => {
     try {
       parseNarrative(formula);
     } catch (e) {
-      if (e instanceof DiceError) return e.message;
+      if (e instanceof DiceError) return said(e.detail);
       throw e;
     }
     return 'read';
   };
-  assert.equal(error(''), 'There is no formula to roll.');
-  assert.equal(error('w'), '"w" does not fit at position 1.');
-  assert.equal(error('3d'), '"d" does not fit at position 2.');
-  assert.equal(error('2g1y+1'), '"+" does not fit at position 5.');
-  assert.equal(error('2d6'), '"d" does not fit at position 2.');
-  assert.equal(error('2g '), 'Something is missing at the end of the formula.');
-  assert.equal(error('2'), 'Something is missing at the end of the formula.');
-  assert.equal(error('2g  1y'), '" " does not fit at position 4.');
-  assert.equal(error('2000000000g'), '2000000000 is over the largest number allowed.');
+  assert.deepEqual(error(''), ['empty']);
+  assert.deepEqual(error('w'), ['unexpected', 'w', 1]);
+  assert.deepEqual(error('3d'), ['unexpected', 'd', 2]);
+  assert.deepEqual(error('2g1y+1'), ['unexpected', '+', 5]);
+  assert.deepEqual(error('2d6'), ['unexpected', 'd', 2]);
+  assert.deepEqual(error('2g '), ['endsEarly']);
+  assert.deepEqual(error('2g 1'), ['endsEarly']);
+  assert.deepEqual(error('2'), ['endsEarly']);
+  assert.deepEqual(error('2g  1y'), ['unexpected', ' ', 4]);
+  assert.deepEqual(error('2000000000g'), ['tooLarge', '2000000000']);
   assert.deepEqual(engine.check('2g1y', { notation: 'narrative' }), { ok: true, end: 4, notation: 'narrative' });
   assert.deepEqual(engine.check('2g 1d', { notation: 'narrative' }), { ok: true, end: 5, notation: 'narrative' });
   const failed = engine.check('2g1y+1', { notation: 'narrative' });
   assert.ok('error' in failed);
-  // Narrative dice have no other notation to suggest.
+  // No notation of the engine reads it, so none is suggested.
   assert.equal('otherNotation' in failed, false);
   const rolledWrong = engine.tryRoll('3d', { notation: 'narrative' });
-  assert.ok('error' in rolledWrong && !('otherNotation' in rolledWrong));
+  assert.ok(!rolledWrong.ok && rolledWrong.otherNotation === 'obsidiandiceroller');
 });
 
 test('the notation says how the symbols cancel, count and show', () => {
-  assert.deepEqual([narrative.name, narrative.hasSum, narrative.rules, narrative.otherNotation], ['narrative', false, undefined, undefined]);
+  assert.deepEqual([narrative.name, narrative.hasSum, narrative.rules, narrative.suggestsOthers], ['narrative', false, undefined, true]);
   const rules = narrative.symbols;
   assert.ok(rules);
   assert.deepEqual(rules.cancels, [['success', 'failure'], ['advantage', 'threat']]);
@@ -330,8 +337,8 @@ test('the limit of 10,000 dice is checked before any die is drawn', () => {
     draws++;
     return 0;
   };
-  assert.throws(() => rolled('10001g', { random: counting }), { message: 'A roll has at most 10000 dice.' });
-  assert.throws(() => rolled('5000g5000y1b', { random: counting }), { message: 'A roll has at most 10000 dice.' });
+  assert.throws(() => rolled('10001g', { random: counting }), failsWith('tooManyDice', 10000));
+  assert.throws(() => rolled('5000g5000y1b', { random: counting }), failsWith('tooManyDice', 10000));
   assert.equal(draws, 0);
   rolled('10000g', { random: counting });
   assert.equal(draws, 10000);
@@ -339,7 +346,7 @@ test('the limit of 10,000 dice is checked before any die is drawn', () => {
 
 test('the average is not available for narrative dice', () => {
   for (const formula of ['2g1y', '0g', '1w']) {
-    assert.throws(() => rolled(formula, { average: true }), { message: 'The average is not available for narrative dice.' }, formula);
+    assert.throws(() => rolled(formula, { average: true }), failsWith('averageSymbols'), formula);
   }
   const result = engine.tryRoll('2g1y', { notation: 'narrative', average: true });
   assert.ok('error' in result && result.error.code === 'averageSymbols');
@@ -351,14 +358,14 @@ test('a narrative saved formula is a result on its own, and an error in a sum', 
   const single = rolled('skill', { ...options, random: script(faces(8, 4), faces(8, 4), faces(12, 12)) });
   assert.deepEqual(tally(single), ['success 5', 'triumph 1']);
   assert.equal(single.breakdown, '[2 Success, 2 Success][Triumph]');
-  const notNumber = { message: 'This result is not a number and cannot be used here.' };
+  const notNumber = failsWith('notNumber');
   assert.throws(() => rolled('skill+1', { ...options, random: () => 0 }), notNumber);
   assert.throws(() => rolled('2*skill', { ...options, random: () => 0 }), notNumber);
 });
 
 test('a narrative saved formula with an error shows the saved formula', () => {
   const resolve = (name: string): Resolved | undefined => (name === 'broken' ? { formula: '2g1y+1', notation: 'narrative' } : undefined);
-  assert.throws(() => rolled('broken', { notation: 'obsidiandiceroller', resolve }), { message: 'In the saved formula "broken": "+" does not fit at position 5.' });
+  assert.throws(() => rolled('broken', { notation: 'obsidiandiceroller', resolve }), (e: unknown) => e instanceof DiceError && e.detail.code === 'savedFormula' && e.detail.vars.name === 'broken' && said(e.detail.vars.message).join() === 'unexpected,+,5');
 });
 
 test('a formula of 1 000 000 characters is refused at once, before it is read (Safeguard S5, S21)', () => {
@@ -370,8 +377,10 @@ test('a formula of 1 000 000 characters is refused at once, before it is read (S
 });
 
 test("'auto' picks the narrative dice by their look", () => {
-  assert.equal(engine.check('2g1y', { notation: 'auto' }).notation, 'narrative');
-  assert.equal(engine.with({ notation: 'obsidiandiceroller' }).check('2d6', { notation: 'auto' }).ok, true);
+  // Another notation is the first one, so only the look can give the formula to this one.
+  const auto = createEngine({ notation: ['auto', obsidiandiceroller, narrative] });
+  for (const formula of ['2g1y', '3pro boo', '1w']) assert.equal(auto.check(formula).notation, 'narrative', formula);
+  for (const formula of ['2d6', '4d6kh3', 'boo', 'd']) assert.equal(auto.check(formula).notation, 'obsidiandiceroller', formula);
 });
 
 test('a roll can be edited, and a letter that is another die in the new formula does not keep its face (Safeguard S66)', () => {
@@ -382,4 +391,19 @@ test('a roll can be edited, and a letter that is another die in the new formula 
   const parts = engine.edit(rolled('pp', { random: script(faces(8, 1, 2)) }));
   const [, second] = engine.preview([{ text: 'a' }, ...parts]);
   assert.deepEqual(second.dice.map((die) => [die.state, die.die]), [['new', 'proficiency'], ['new', 'proficiency'], ['discarded', 'difficulty'], ['discarded', 'difficulty']]);
+});
+
+test('the error of ordinary dice says which notation reads them', () => {
+  const result = createEngine({ notation: [narrative, obsidiandiceroller] }).tryRoll('4d6kh3');
+  assert.deepEqual([result.ok, !result.ok && result.notation, !result.ok && result.otherNotation], [false, 'narrative', 'obsidiandiceroller']);
+});
+
+test('a formula of exactly the limit of characters is read', () => {
+  assert.deepEqual([4, 3].map((length) => engine.tryRoll('2g1y', { notation: 'narrative', limits: { length } }).ok), [true, false]);
+});
+
+test('the dice start at the start of the formula in the trace', () => {
+  const { trace } = rolled('2g1y');
+  assert.ok(trace?.kind === 'symbols');
+  assert.deepEqual([trace.start, trace.end], [0, 4]);
 });
