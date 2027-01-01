@@ -20,16 +20,16 @@ Give the notation to the engine, alone or with others:
 import { createEngine, obsidiandiceroller } from 'diceglot';
 import { narrative } from 'diceglot-narrative';
 
-const engine = createEngine({ notation: [narrative, obsidiandiceroller] });
+const engine = createEngine({ notation: ['auto', obsidiandiceroller, narrative] });
 
 const outcome = engine.roll('2g1y1p');
 outcome.breakdown; // such as [Success, Success + Advantage][Triumph][Threat]
 outcome.value; // the symbols that are left, such as 3 successes and 1 triumph
 
-engine.roll('4d6kh3', { notation: 'obsidiandiceroller' });
+engine.roll('4d6kh3').total; // read by obsidiandiceroller
 ```
 
-With `notation: 'auto'`, the engine picks narrative dice by the look of the formula.
+With `'auto'`, the engine picks narrative dice by the look of the formula, and the first notation of the list reads everything else. So put the notation of the other dice first, and not this one. Without `'auto'`, ask for it in the call: `engine.roll('2g1y1p', { notation: 'narrative' })`.
 
 | Export | What it is |
 | --- | --- |
@@ -50,7 +50,7 @@ The package follows [semantic versioning](https://semver.org), at its own pace: 
 ## Documentation
 
 - [The notation](docs/notation.md): what can be written, the faces of each die and how the result is counted.
-- [Safeguards](docs/safeguards.md) and [decisions](docs/decisions.md): the limits and the choices behind the code.
+- [Safeguards](docs/safeguards.md), [decisions](docs/decisions.md) and [compromises](docs/compromises.md): the limits and the choices behind the code.
 - [The guides of diceglot](https://github.com/paulosincos/diceglot/tree/main/docs): results, errors, limits, dice from outside and editing a roll work here as in any notation.
 
 ## Development

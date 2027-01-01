@@ -9,3 +9,5 @@ The choices of design of this package. An id is never reused, and a decision cha
 | DN3 | A single die needs its number (`1w`), because one letter or one word is more often a name. |
 | DN4 | The recorded rolls are formulas of our own, made at random, with dice from a seed. |
 | DN5 | The package follows [semantic versioning](https://github.com/paulosincos/diceglot-narrative/blob/main/README.md#versions) from 2.0.0 on, at its own pace. It starts at 2.0.0 with the stable version of the engine, and after that the two numbers are not kept equal: `peerDependencies` says which engine it works with. A new major version of the engine is a major version here too, because the program has to change it. |
+| DN6 | The error of a formula may suggest another notation of the program (`suggestsOthers`). A program with the two kinds of dice gets `4d6kh3` with this notation selected, and the error said only that the `d` did not fit. This notation is never suggested by another one: its formulas are often names. |
+| DN7 | The tests compare the code and the values of an error, and not its English text, which belongs to the engine and may change in a minor version. |

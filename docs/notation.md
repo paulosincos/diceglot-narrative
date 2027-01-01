@@ -42,10 +42,10 @@ The **whole** formula is made of narrative dice, and has two dice or more, or a 
 ```
 letter = [GgAaYyPpRrCcBbKkWwFfSs]        without the d
 word   = pro|diff|boo|blk|sb
-^(?:\d*(?:word|letter)(?: ?\d*(?:word|letter|[Dd]))+|\d+(?:word|letter))$
+^(?!sb$)(?:\d*(?:word|letter)(?: ?\d*(?:word|letter|[Dd]))+|\d+(?:word|letter))$
 ```
 
-- **The formula cannot start with the letter `d`**, as in Dice Roller. `1dS`, `4dF` and `3d` are ordinary dice, and `d` is a name.
+- **The formula cannot start with the letter `d`** for a die, as in Dice Roller. `1dS`, `4dF` and `3d` are ordinary dice, and `d` is a name. The word `diff` can come first: `diff boo`.
 - **No formula that a notation of the engine reads becomes narrative.** The tests check it with every text of up to 4 characters of the alphabet above, plus `d`, `o`, `i`, `l`, digits and space (`tests/narrative-exhaustive.test.ts`, with `NARRATIVE_FULL=1`). A name (`cab`, `gd`) may also have the shape of narrative dice: the program chooses.
 
 A deliberate difference from Dice Roller: there, a defect turns `diff` into proficiency. Here, `diff` is difficulty, as its documentation says.
@@ -71,6 +71,6 @@ From face 1 to the last one. S success, F failure, V advantage, A threat, T triu
 - Only the symbols that are left show, in this order: success or failure, advantage or threat, triumph, despair, light, dark. With none, or with a count of zero (`0g`), the result is **empty** (`items: []`), and the program shows "Nothing".
 - **Highlight:** a triumph is `max`, a despair is `min`, and both, `mixed`. A plain success does not highlight. It counts what came out on the dice, before the symbols cancel.
 - **Breakdown:** each written die is replaced by the faces that came out, one per die: `[Success, Success + Advantage][–][2 Threat]`. A die written with a count of zero shows `[]`.
-- **Limit:** each die counts in the limit of dice (10,000 by default, configurable: see the [configuration guide](https://github.com/paulosincos/diceglot/blob/main/docs/guides/configuration.md)), checked **before** drawing the first one: `10001g` and `5000g5000y1b` give `tooManyDice` without drawing anything. Each die is one draw, from left to right.
+- **Limit:** each die counts in the limit of dice (10,000 by default, configurable: see the [configuration guide](https://github.com/paulosincos/diceglot/blob/main/docs/guides/configuration.md)), checked **before** drawing the first one: `10001g` and `5000g5000y1b` give `tooManyDice` without drawing anything. The text of a roll has a limit too (`limits.output`), and thousands of dice with many symbols can go over it, with `tooMuchOutput`. Each die is one draw, from left to right.
 - **With `average`,** it gives `averageSymbols`, even in `0g`.
 - **A narrative saved formula:** it can be used by name. Alone, it gives its result; in a function that repeats it, such as `repeat(3, skill)`, it gives one result for each time; in a calculation, in a group, in `max` or in `min`, it gives `notNumber`. The formula around it needs a notation that has names and, for these cases, functions and groups.
