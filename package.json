@@ -30,16 +30,21 @@
     "./package.json": "./package.json"
   },
   "sideEffects": false,
+  "engines": {
+    "node": ">=22"
+  },
   "files": [
     "dist",
     "src",
     "docs"
   ],
   "scripts": {
-    "check": "tsc --noEmit",
+    "check": "tsc --noEmit && tsc --noEmit -p tests",
     "lint": "eslint .",
     "build": "node scripts/build.mjs",
     "test": "node --test \"tests/*.test.ts\"",
+    "test:coverage": "node --test --experimental-test-coverage \"--test-coverage-include=src/**/*.ts\" --test-coverage-lines=99 --test-coverage-branches=95 --test-coverage-functions=97 \"tests/*.test.ts\"",
+    "test:package": "node scripts/try-package.mjs",
     "prepack": "npm run build"
   },
   "peerDependencies": {

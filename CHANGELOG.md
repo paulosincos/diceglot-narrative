@@ -4,6 +4,7 @@
 
 - The error of a formula that another notation of the program reads, such as `4d6kh3`, says so in `otherNotation`.
 - The README puts this notation after the one of the other dice. In the other order, `'auto'` gave it every formula that nobody knew, `1d6` too.
+- For who works on the package: a new setup, the same in the five packages of notations, and a CI that tries the packed file and two versions of the engine.
 
 ## 2.0.4
 

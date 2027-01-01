@@ -62,6 +62,8 @@ npm run check   # types
 npm run lint
 npm test
 npm run build
+npm run test:coverage   # with the floors
+npm run test:package    # the packed file, as a program gets it
 ```
 
 `NARRATIVE_FULL=1 npm test` tries every text of up to 4 characters of the alphabet of the dice, about 2.9 million.
